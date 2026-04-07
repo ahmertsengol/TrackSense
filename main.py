@@ -25,7 +25,7 @@ from ui import render_live_frame, render_startup_screen
 from vision import VisionPipeline
 from vlm import VLMCoordinator
 
-WINDOW_NAME = "Gemma Camera Prototype"
+WINDOW_NAME = "TrackSense"
 
 
 def open_camera() -> cv2.VideoCapture:
@@ -285,7 +285,7 @@ class App:
         frame = render_startup_screen(
             CAMERA_WIDTH,
             CAMERA_HEIGHT,
-            "Gemma Camera Prototype",
+            "TrackSense",
             self.message,
             self.startup_actions(),
             self.discovered_models,

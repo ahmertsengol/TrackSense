@@ -1,4 +1,10 @@
-/.venv/
-/llama-server.log
-/.cache/
-/__pycache__/
+.DS_Store
+.pytest_cache/
+.mypy_cache/
+*.pyc
+*.pyo
+*.pyd
+__pycache__/
+.cache/
+.venv/
+llama-server.log

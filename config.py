@@ -7,7 +7,8 @@ from pathlib import Path
 
 from app_types import AppSettings, ModelProfile
 
-APP_NAME = "GemmaCameraPrototype"
+APP_NAME = "TrackSense"
+LEGACY_APP_NAME = "GemmaCameraPrototype"
 BASE_DIR = Path(__file__).resolve().parent
 ASSETS_DIR = BASE_DIR / "assets"
 CACHE_DIR = BASE_DIR / ".cache"
@@ -87,6 +88,18 @@ USER_MODELS_DIR = USER_CACHE_DIR / "models"
 MANAGED_MODEL_DIR = USER_MODELS_DIR / DEFAULT_MANAGED_MODEL_ID
 
 
+def legacy_user_settings_paths() -> list[Path]:
+    system = platform.system()
+    if system == "Darwin":
+        return [_home() / "Library" / "Application Support" / LEGACY_APP_NAME / "settings.json"]
+    if system == "Windows":
+        appdata = os.getenv("APPDATA")
+        if appdata:
+            return [Path(appdata) / LEGACY_APP_NAME / "settings.json"]
+        return [_home() / "AppData" / "Roaming" / LEGACY_APP_NAME / "settings.json"]
+    return [_home() / ".config" / "gemma-camera-prototype" / "settings.json"]
+
+
 def ensure_runtime_dirs() -> None:
     ASSETS_DIR.mkdir(parents=True, exist_ok=True)
     VISION_CACHE_DIR.mkdir(parents=True, exist_ok=True)
@@ -109,10 +122,13 @@ def default_settings() -> AppSettings:
 
 def load_settings() -> AppSettings:
     ensure_runtime_dirs()
-    if not USER_SETTINGS_PATH.exists():
+    settings_path = USER_SETTINGS_PATH
+    if not settings_path.exists():
+        settings_path = next((path for path in legacy_user_settings_paths() if path.exists()), USER_SETTINGS_PATH)
+    if not settings_path.exists():
         return default_settings()
 
-    raw = json.loads(USER_SETTINGS_PATH.read_text(encoding="utf-8"))
+    raw = json.loads(settings_path.read_text(encoding="utf-8"))
     return AppSettings(
         active_model_id=raw.get("active_model_id"),
         active_model_dir=raw.get("active_model_dir"),
