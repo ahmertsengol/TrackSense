@@ -1,0 +1,7 @@
+numpy
+opencv-contrib-python
+pillow
+requests
+onnxruntime
+scipy
+mediapipe

@@ -1,2 +1,4 @@
 /.venv/
 /llama-server.log
+/.cache/
+/__pycache__/
